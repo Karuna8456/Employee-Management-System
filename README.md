@@ -107,8 +107,8 @@ Open the local URL displayed in your terminal.
 
 The project includes demo Admin credentials:
 
-- Email: `admin@example.com`
-- Password: `123`
+- **Email:** `admin@example.com`
+- **Password:** `123`
 
 Change the demo credentials before sharing a public demonstration.
 
