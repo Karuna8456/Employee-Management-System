@@ -1,9 +1,9 @@
 import React, { useContext } from 'react'
-import { AuthContext } from '../../Context/AuthProvider'
+import { AuthContext } from '../../Context/AuthContext'
 
 const AllTask = () => {
 
-   const [userData,setUserData] =  useContext(AuthContext)
+   const [userData] =  useContext(AuthContext)
 
    
   return (
@@ -16,7 +16,10 @@ const AllTask = () => {
             <h5 className='text-lg font-medium w-1/5'>Failed</h5>
         </div>
         <div className=''>
-        {userData.map(function(elem,idx){
+        {userData?.map(function(elem, idx) {
+            if (!userData) {
+              return <p>Loading employees...</p>
+          }
             return <div key={idx} className='border-2 border-emerald-500 mb-2 py-2 px-4 flex justify-between rounded'>
             <h2 className='text-lg font-medium  w-1/5'>{elem.firstName}</h2>
             <h3 className='text-lg font-medium w-1/5 text-blue-400'>{elem.taskCounts.newTask}</h3>

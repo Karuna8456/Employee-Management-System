@@ -1,5 +1,5 @@
 import React, { useContext, useState } from 'react'
-import { AuthContext } from '../../Context/AuthProvider'
+import { AuthContext } from '../../Context/AuthContext'
 
 const CreateTask = () => {
 
@@ -11,30 +11,43 @@ const CreateTask = () => {
     const [asignTo, setAsignTo] = useState('')
     const [category, setCategory] = useState('')
 
-    const [newTask, setNewTask] = useState({})
 
     const submitHandler = (e) => {
         e.preventDefault()
-
-        setNewTask({ taskTitle, taskDescription, taskDate, category, active: false, newTask: true, failed: false, completed: false })
-
-        const data = userData
-
-        data.forEach(function (elem) {
-            if (asignTo == elem.firstName) {
-                elem.tasks.push(newTask)
-                elem.taskCounts.newTask = elem.taskCounts.newTask + 1
+    
+        const task = {
+            taskTitle,
+            taskDescription,
+            taskDate,
+            category,
+            active: false,
+            newTask: true,
+            failed: false,
+            completed: false
+        }
+    
+        const updatedData = userData.map((elem) => {
+            if (asignTo.trim().toLowerCase() === elem.firstName.toLowerCase()) {
+                return {
+                    ...elem,
+                    tasks: [...elem.tasks, task],
+                    taskCounts: {
+                        ...elem.taskCounts,
+                        newTask: elem.taskCounts.newTask + 1
+                    }
+                }
             }
+    
+            return elem
         })
-        setUserData(data)
-        console.log(data);
-
+    
+        setUserData(updatedData)
+    
         setTaskTitle('')
-        setCategory('')
-        setAsignTo('')
-        setTaskDate('')
         setTaskDescription('')
-
+        setTaskDate('')
+        setAsignTo('')
+        setCategory('')
     }
 
     return (
