@@ -1,66 +1,62 @@
-import React, { useContext, useEffect, useState } from 'react';
+
+import React, { useContext } from 'react';
 import Login from './components/Auth/login';
 import EmployeeDashboard from './components/Dashboard/EmployeeDashboard';
 import AdminDashboard from './components/Dashboard/AdminDashboard';
 import { AuthContext } from './Context/AuthContext';
-import { getLocalStorage } from './Utils/LocalStorage';
 
 const App = () => {
-  const [user, setUser] = useState(null);
-  const [loggedInUserData, setLoggedInUserData] = useState(null);
-  const [userData] = useContext(AuthContext);
+  const { user, loading, login, logout } = useContext(AuthContext);
 
-  useEffect(() => {
-    const savedSession = localStorage.getItem('loggedInUser');
-    if (!savedSession) return;
+  const handleLogin = async (email, password) => {
     try {
-      const session = JSON.parse(savedSession);
-      if (session?.role === 'admin') setUser('admin');
-      if (session?.role === 'employee' && session.data) {
-        const currentEmployee = (userData || []).find((employee) => employee.id === session.data.id);
-        if (currentEmployee) {
-          setUser('employee');
-          setLoggedInUserData(currentEmployee);
-        } else {
-          localStorage.removeItem('loggedInUser');
-        }
-      }
-    } catch {
-      localStorage.removeItem('loggedInUser');
+      await login(email, password);
+    } catch (error) {
+      alert(error.message || 'Invalid email or password.');
     }
-  }, [userData]);
-
-  const handleLogin = (email, password) => {
-    const { admin } = getLocalStorage();
-    const matchingAdmin = admin.find((item) => item.email === email && item.password === password);
-    if (matchingAdmin) {
-      setUser('admin');
-      setLoggedInUserData(null);
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'admin' }));
-      return;
-    }
-
-    const employee = (userData || []).find((item) => item.email === email && item.password === password);
-    if (employee) {
-      setUser('employee');
-      setLoggedInUserData(employee);
-      localStorage.setItem('loggedInUser', JSON.stringify({ role: 'employee', data: { id: employee.id } }));
-      return;
-    }
-    alert('Invalid email or password. Please try again.');
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('loggedInUser');
-    setUser(null);
-    setLoggedInUserData(null);
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      alert(error.message || 'Logout failed.');
+    }
   };
 
-  if (user === 'admin') return <AdminDashboard changeUser={handleLogout} />;
-  if (user === 'employee' && loggedInUserData) {
-    const latestEmployee = (userData || []).find((employee) => employee.id === loggedInUserData.id) || loggedInUserData;
-    return <EmployeeDashboard changeUser={handleLogout} data={latestEmployee} />;
+  if (loading) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-[#1C1C1C] text-white">
+        Checking login session...
+      </div>
+    );
   }
+
+  if (user?.role === 'admin') {
+    return <AdminDashboard changeUser={handleLogout} />;
+  }
+
+  if (user?.role === 'employee') {
+    const employeeData = {
+      ...user,
+      firstName: user.fullName?.split(' ')[0] || 'User',
+      tasks: [],
+      taskCounts: {
+        newTask: 0,
+        active: 0,
+        completed: 0,
+        failed: 0,
+      },
+    };
+
+    return (
+      <EmployeeDashboard
+        changeUser={handleLogout}
+        data={employeeData}
+      />
+    );
+  }
+
   return <Login handleLogin={handleLogin} />;
 };
 
